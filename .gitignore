@@ -1,0 +1,7 @@
+node_modules
+dist
+web/dist
+*.tsbuildinfo
+.env
+# the platform checkout of CI (see .github/workflows/ci.yml)
+/platform
