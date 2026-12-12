@@ -191,14 +191,19 @@ export function TodoBlock() {
 
 interface InboxItem {
   id: number;
-  reason: 'mention' | 'assigned';
+  reason: 'mention' | 'assigned' | 'message';
   actorId: string;
   urn: string;
   createdAt: string;
   read: boolean;
 }
 
-const WHAT = { mention: 'vous a mentionné', assigned: 'vous a assigné une tâche' };
+// A `message` item is an end to end encrypted one: the server cannot read it, so the line says only that it came.
+const WHAT = {
+  mention: 'vous a mentionné',
+  assigned: 'vous a assigné une tâche',
+  message: 'vous a écrit : nouveau message chiffré',
+};
 
 /** "Pour vous": the hub's inbox. `filter` is the tab of the mobile screen. */
 export function ForYouBlock({
