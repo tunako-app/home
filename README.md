@@ -7,16 +7,50 @@
 
 **The start page that links every app.** Tunako Home is one of the sixteen apps of [Tunako](https://tunako-app.github.io/landing/), a suite of business apps with one account, one look, and links between the apps instead of copies, made by the team behind [Invoicerr](https://invoicerr.app).
 
-> [!NOTE]
-> Tunako Home is planned. There is no code to run yet, and nothing here is a promise of a date.
+## What works now
 
-## What it will do
+An MVP, built against `home.yaml` and `todo.yaml` of [tunako-app/platform](https://github.com/tunako-app/platform) (version 2026.12.3).
 
-- Every Tunako app one click away
-- What is waiting for you across the apps
-- Links to the company's other tools
+- **Home page**: the launcher (pinned apps first, disabled apps never shown, tiles of outside tools by ID group), "À faire" (the aggregated to-do: every enabled app's `/api/todo`, merged by due date, apps that did not answer listed, quick actions called on the owning app), "Pour vous" (the hub inbox), recents, and a placeholder for today's meetings until Mail serves a calendar.
+- **Search** across apps through the hub, with filters by app. Ctrl+K focuses the bar's search.
+- **Per user**: pins, dashboard layout, notification preferences (app x bell/push/mail, digest, quiet hours), web push subscriptions. Nobody can read or write another person's.
+- **Admin console** (organization admins only): apps by family with `requires` and `uses`, with the disable and enable preview computed in the browser from `@tunako/contracts/apps` and the command to apply it (`node scripts/apps.mjs disable <app>` in the platform repository, because the apps are chosen at start); external tool tiles; the unified audit journal and its retention (12 months by default); the privacy request queue (emits `home.privacy.requested`, tracks each app's `privacy.reported`); the last backup of each app (from `backup.reported`) with an alert.
+- **Phone**: the same pages, responsive, with a bottom bar (Applis, Recherche, Pour vous, Moi) and a dashboard page (`/dashboard`).
 
-It is meant to replace: The Microsoft 365 start page.
+Not yet: the personalisation screen (the layout API exists), notification centre tabs beyond "Pour vous", the daily digest mail and the push sender (preferences and subscriptions are stored, nothing sends), AI accounts, the security alerts screen, the migration report, announcements, per-group app activation.
+
+## Run it locally
+
+Home needs the shared services of [tunako-app/platform](https://github.com/tunako-app/platform) (PostgreSQL, NATS, OpenFGA, Meilisearch) and a Tunako ID to sign in.
+
+```sh
+# in the platform repository
+npm ci && npm run stack:services && npm run seed
+
+# here
+npm ci
+npm run build        # server in dist/, web app in web/dist/
+npm start            # http://localhost:5111, serves the API and the web app
+npm test             # integration tests against the running services (a throwaway database each)
+```
+
+The tests read the OpenFGA model from `../platform` (or `PLATFORM_DIR`).
+
+## Environment variables
+
+Home reads the kit's variables (`@tunako/nest`), all with local defaults:
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `PORT`, `HOST` | `5111`, `127.0.0.1` | Where it listens (`HOST=0.0.0.0` in a container) |
+| `DATABASE_URL` | `postgres://postgres@127.0.0.1:5132/home` | Home's database (migrations run at boot) |
+| `NATS_URL`, `NATS_STREAM`, `NATS_SUBJECT_PREFIX` | `nats://127.0.0.1:5122`, `TUNAKO`, `tunako` | Events |
+| `OPENFGA_URL`, `OPENFGA_STORE_NAME` | `http://127.0.0.1:5180`, `tunako` | Rights, admins and ID groups |
+| `OIDC_ISSUER`, `OIDC_JWKS_URL`, `OIDC_RESOURCE` | ID's URL, `<issuer>/jwks`, `urn:tunako:api` | Token checks |
+| `TUNAKO_APPS` | every app | The enabled apps (requirements added, `id` and `home` always on) |
+| `TUNAKO_ORG` | `acme` | Organization slug |
+| `APP_URL_<APP>` | `http://localhost:<port>` | URL of each app: the server calls it for `/api/todo`, the browser for cards and actions |
+| `OUTBOX_RELAY` | on | `off` stops publishing events |
 
 ## How it fits in the suite
 
@@ -53,4 +87,4 @@ The launcher's first tile lifts. Every Tunako app cuts the same rounded plane al
 
 ## Licence
 
-No licence has been chosen for this repository yet. The Tunako name and logos are not licensed for reuse.
+The code is under the [GNU Affero General Public Licence v3](LICENSE). The Tunako name and logos are not licensed for reuse.
