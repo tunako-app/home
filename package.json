@@ -7,7 +7,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json && tsc -p web/tsconfig.json && vite build --config web/vite.config.mts",
     "start": "node dist/main.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prebuild": "cp node_modules/@tunako/ui/dist/marks/home-icon.svg web/public/favicon.svg"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",

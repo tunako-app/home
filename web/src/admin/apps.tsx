@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { APPS, type AppId, type Family } from '@tunako/contracts/apps';
 import { useEffect, useRef, useState } from 'react';
 import { useHome } from '../api';
+import { AppLabel } from '../app-label';
 import { type DisablePreview, previewDisable, previewEnable } from '../cascade';
 
 interface AdminApp {
@@ -46,11 +47,17 @@ function Preview({ app, enabledIds, onClose }: { app: AdminApp; enabledIds: AppI
           <h3>Ce qui sera désactivé (cascade « requiert »)</h3>
           <ul className="tk-list">
             <li>
-              <strong>{app.name}</strong> : l'appli que vous désactivez
+              <strong>
+                <AppLabel app={app.id} />
+              </strong>{' '}
+              : l'appli que vous désactivez
             </li>
             {disable.alsoDisabled.map((a) => (
               <li key={a}>
-                <strong>{APPS[a].name}</strong> : requiert{' '}
+                <strong>
+                  <AppLabel app={a} />
+                </strong>{' '}
+                : requiert{' '}
                 {names(APPS[a].requires.filter((r) => [app.id, ...disable.alsoDisabled].includes(r)))}
               </li>
             ))}
@@ -61,8 +68,10 @@ function Preview({ app, enabledIds, onClose }: { app: AdminApp; enabledIds: AppI
               <ul className="tk-list">
                 {disable.lostLinks.map((l) => (
                   <li key={l.app}>
-                    <strong>{APPS[l.app].name}</strong> : ses boutons et cartes vers {names(l.via)}{' '}
-                    disparaissent
+                    <strong>
+                      <AppLabel app={l.app} />
+                    </strong>{' '}
+                    : ses boutons et cartes vers {names(l.via)} disparaissent
                   </li>
                 ))}
               </ul>
@@ -165,7 +174,9 @@ export function AdminApps() {
               <tbody>
                 {rows.map((a) => (
                   <tr key={a.id}>
-                    <th scope="row">{a.name}</th>
+                    <th scope="row">
+                      <AppLabel app={a.id} size={24} />
+                    </th>
                     <td>{names(a.requires)}</td>
                     <td>{names(a.uses)}</td>
                     <td>

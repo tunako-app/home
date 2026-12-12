@@ -17,8 +17,7 @@
   padding: var(--space-3) 0;
 }
 .home-subbar a,
-.home-admin__nav a,
-.home-tabs a {
+.home-admin__nav a {
   color: var(--ink-2);
   text-decoration: none;
   padding: var(--space-3) var(--space-1);
@@ -36,9 +35,6 @@
   max-width: 1200px;
   margin: 0 auto;
   padding: var(--space-6);
-}
-.home-tabs {
-  display: none;
 }
 .home-greeting {
   margin-bottom: var(--space-6);
@@ -123,12 +119,19 @@
   width: 36px;
   height: 36px;
   border-radius: var(--radius-icon);
-  background: var(--family, var(--border));
-  color: var(--on-corail);
-  font-weight: 700;
   object-fit: cover;
 }
+.home-applabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.home-subbar__name .tk-mark {
+  margin-right: var(--space-2);
+  vertical-align: middle;
+}
 .home-mark--ext {
+  font-weight: 700;
   background: var(--ecume);
   color: var(--encre);
 }
@@ -323,18 +326,8 @@
 }
 
 @media (max-width: 720px) {
-  .home-subbar,
-  .tk-bar__apps,
-  .tk-bar__user > span {
+  .home-subbar {
     display: none;
-  }
-  .tk-bar {
-    flex-wrap: wrap;
-  }
-  .tk-bar__search {
-    order: 3;
-    flex-basis: 100%;
-    max-width: none;
   }
   .home-tiles {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -342,7 +335,6 @@
   }
   .home-main {
     padding: var(--space-4);
-    padding-bottom: 80px;
   }
   .home-grid {
     grid-template-columns: 1fr;
@@ -354,27 +346,6 @@
   .home-admin__nav {
     flex-direction: row;
     overflow-x: auto;
-  }
-  .home-tabs {
-    position: fixed;
-    inset: auto 0 0 0;
-    display: flex;
-    justify-content: space-around;
-    background: var(--card);
-    border-top: 1px solid var(--border);
-    z-index: 10;
-  }
-  .home-tabs a {
-    flex: 1;
-    text-align: center;
-    padding: var(--space-3) 0;
-    border-bottom: 0;
-    border-top: 2px solid transparent;
-  }
-  .home-tabs a[aria-current="page"] {
-    border-top-color: var(--corail);
-    color: var(--foreground);
-    font-weight: 600;
   }
   .home-table {
     display: block;

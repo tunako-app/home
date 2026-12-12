@@ -1,21 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { APPS, type AppId, isAppId } from '@tunako/contracts/apps';
-import { ApiError, RefCard, urnToUrl, useApi, useApps, useConfig, useDirectory } from '@tunako/react';
+import {
+  ApiError,
+  AppMark,
+  RefCard,
+  urnToUrl,
+  useApi,
+  useApps,
+  useConfig,
+  useDirectory,
+} from '@tunako/react';
 import { useState } from 'react';
 import { fmtDate, initials, send, type Tile, type Todo, type TodoItem, useHome } from '../api';
+import { AppLabel } from '../app-label';
 import { launcherApps } from '../launcher';
 import { loadRecents } from './recents';
 
 const nameOfApp = (app: string) => (isAppId(app) ? APPS[app].name : app);
-
-/** The mark of an app: a rounded square in its family colour with its initial (no icon set ships yet). */
-export function AppMark({ app }: { app: AppId }) {
-  return (
-    <span className={`home-mark tk-family-${APPS[app].family}`} aria-hidden="true">
-      {APPS[app].name[0]}
-    </span>
-  );
-}
 
 export function useTodo() {
   const home = useHome();
@@ -47,7 +48,7 @@ export function Launcher() {
   const tile = (app: AppId, isPinned: boolean) => (
     <li key={app} className="home-tile">
       <a href={urls[app]} className="home-tile__link">
-        <AppMark app={app} />
+        <AppMark app={app} variant="icon" size={36} />
         <span className="home-tile__name">{APPS[app].name}</span>
         {waiting(app) > 0 ? (
           <span className="tk-badge home-tile__badge">
@@ -170,7 +171,7 @@ export function TodoBlock() {
       {[...groups].map(([app, items]) => (
         <div key={app} className="home-todo__group">
           <h3>
-            {nameOfApp(app)} <span className="tk-muted">{items.length}</span>
+            <AppLabel app={app} /> <span className="tk-muted">{items.length}</span>
           </h3>
           <ul className="tk-list">
             {items.map((i) => (

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { APPS, isAppId } from '@tunako/contracts/apps';
 import { RefCard, type SearchHit, useApi, useApps } from '@tunako/react';
 import { useSearchParams } from 'react-router';
+import { AppLabel } from '../app-label';
 import { rememberRecent } from './recents';
 
 /** The hub marks matches with <mark>. Anything else in the text stays text: split, never inject HTML. */
@@ -84,7 +85,7 @@ export function SearchPage() {
             disabled={hits.length > 0 && count(a.id) === 0}
             onClick={() => set({ app: only === a.id ? null : a.id })}
           >
-            {a.name} · {count(a.id)}
+            <AppLabel app={a.id} size={16} /> · {count(a.id)}
           </button>
         ))}
       </fieldset>
@@ -99,7 +100,9 @@ export function SearchPage() {
       {groups.map((app) => (
         <section key={app} className="home-block" aria-label={nameOfApp(app)}>
           <header className="home-block__head">
-            <h2>{nameOfApp(app)}</h2>
+            <h2>
+              <AppLabel app={app} />
+            </h2>
             <span className="tk-muted">
               {shown.filter((h) => h.app === app).length} résultat
               {shown.filter((h) => h.app === app).length > 1 ? 's' : ''}

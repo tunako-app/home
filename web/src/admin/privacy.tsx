@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { APPS, isAppId } from '@tunako/contracts/apps';
 import { ApiError } from '@tunako/react';
 import { useState } from 'react';
 import { fmtDate, useHome } from '../api';
+import { AppLabel } from '../app-label';
 
 interface Request {
   id: string;
@@ -119,7 +119,10 @@ export function AdminPrivacy() {
                 .filter((c) => c.status !== 'not-enabled')
                 .map((c) => (
                   <li key={c.app}>
-                    <strong>{isAppId(c.app) ? APPS[c.app].name : c.app}</strong> : {APP_STATUS[c.status]}
+                    <strong>
+                      <AppLabel app={c.app} />
+                    </strong>{' '}
+                    : {APP_STATUS[c.status]}
                     {c.summary ? <span className="tk-muted"> · {c.summary}</span> : null}
                     {c.exportFileUrn ? <span className="tk-muted"> · export {c.exportFileUrn}</span> : null}
                   </li>

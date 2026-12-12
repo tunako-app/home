@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
-import { APPS, isAppId } from '@tunako/contracts/apps';
 import { fmtDate, useHome } from '../api';
+import { AppLabel } from '../app-label';
 
 interface Backup {
   app: string;
@@ -29,7 +29,14 @@ export function AdminBackups() {
       <h1 className="title-2">Sauvegarde</h1>
       {alerts.length > 0 ? (
         <p className="home-alert" role="alert">
-          Sauvegarde à vérifier : {alerts.map((b) => (isAppId(b.app) ? APPS[b.app].name : b.app)).join(', ')}.
+          Sauvegarde à vérifier :{' '}
+          {alerts.map((b, i) => (
+            <span key={b.app}>
+              {i > 0 ? ', ' : ''}
+              <AppLabel app={b.app} />
+            </span>
+          ))}
+          .
         </p>
       ) : null}
       {data?.length === 0 ? <p className="tk-muted">Aucune appli n'a encore signalé de sauvegarde.</p> : null}
@@ -46,7 +53,9 @@ export function AdminBackups() {
         <tbody>
           {data?.map((b) => (
             <tr key={b.app}>
-              <th scope="row">{isAppId(b.app) ? APPS[b.app].name : b.app}</th>
+              <th scope="row">
+                <AppLabel app={b.app} />
+              </th>
               <td>{fmtDate(b.finishedAt)}</td>
               <td>{b.durationSeconds} s</td>
               <td>{size(b.sizeBytes)}</td>

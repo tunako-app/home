@@ -5,3 +5,5 @@ web/dist
 .env
 # the platform checkout of CI (see .github/workflows/ci.yml)
 /platform
+# copied from @tunako/ui by `npm run build`
+web/public/favicon.svg

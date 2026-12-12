@@ -3,6 +3,7 @@ import { APP_IDS, APPS } from '@tunako/contracts/apps';
 import { useApps, useConfig } from '@tunako/react';
 import { useEffect, useState } from 'react';
 import { useHome } from '../api';
+import { AppLabel } from '../app-label';
 
 interface Channels {
   bell: boolean;
@@ -92,7 +93,9 @@ export function Preferences() {
           <tbody>
             {APP_IDS.filter((a) => apps.some((x) => x.id === a)).map((app) => (
               <tr key={app}>
-                <th scope="row">{APPS[app].name}</th>
+                <th scope="row">
+                  <AppLabel app={app} />
+                </th>
                 {CHANNELS.map(([ch, label]) => (
                   <td key={ch}>
                     <input

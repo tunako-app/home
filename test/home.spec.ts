@@ -637,7 +637,7 @@ describe('home (real Postgres, JetStream, OpenFGA)', () => {
 
   describe('departures', () => {
     it('erases pins, layout, preferences and push subscriptions of a departed user only', async () => {
-      for (const u of ['bob', 'carol']) {
+      for (const u of ['erin', 'carol']) {
         await home.call(u, 'PUT', '/api/me/pins', { apps: ['tasks'] });
         await home.call(u, 'PUT', '/api/me/layout', { widgets: [{ id: 'a', kind: 'todo', size: 'small' }] });
         await home.call(u, 'POST', '/api/me/push-subscriptions', {
@@ -645,28 +645,34 @@ describe('home (real Postgres, JetStream, OpenFGA)', () => {
           endpoint: `https://p.example.com/${u}`,
         });
       }
-      const urn = 'urn:tunako:acme:id:user:bob';
+      const urn = 'urn:tunako:acme:id:user:erin';
       // A plain suspension keeps everything, a departure erases it.
       await home.publish(
         home.event('app.tunako.id.user.disabled', urn, {
           userUrn: urn,
-          userId: 'bob',
+          userId: 'erin',
           reason: 'suspended',
           refs: [],
         } as never),
       );
       await home.drained();
-      expect((await home.call('bob', 'GET', '/api/me/pins')).body.apps).toEqual(['tasks']);
+      // The kit refuses a disabled user's token (401), so the suspension is checked in the table.
+      const kept = await home.db.query('SELECT apps FROM pins WHERE user_id = $1', ['erin']);
+      expect(kept.rows[0].apps).toEqual(['tasks']);
       await home.publish(
         home.event('app.tunako.id.user.disabled', urn, {
           userUrn: urn,
-          userId: 'bob',
+          userId: 'erin',
           reason: 'departed',
           refs: [],
         } as never),
       );
-      await waitFor(async () => (await home.call('bob', 'GET', '/api/me/pins')).body.apps.length === 0);
-      expect((await home.call('bob', 'GET', '/api/me/push-subscriptions')).body).toEqual([]);
+      await waitFor(
+        async () =>
+          (await home.db.query('SELECT 1 FROM pins WHERE user_id = $1', ['erin'])).rows.length === 0,
+      );
+      const subs = await home.db.query('SELECT 1 FROM push_subscriptions WHERE user_id = $1', ['erin']);
+      expect(subs.rows).toEqual([]);
       expect((await home.call('carol', 'GET', '/api/me/pins')).body.apps).toEqual(['tasks']);
     });
   });
