@@ -1,8 +1,25 @@
 /* Home. Tokens from @tunako/ui, the bar from @tunako/react. Phone layout under 720px (the mobile mockups). */
+/* The frame is the window: the Tunako bar, the sub bar and the admin menu stay put, only the content scrolls (a phone
+   keeps the document scroll, its tab bar is fixed to the window). `dvh` is the visible height, which `vh` is not on
+   a browser whose toolbar comes and goes. The gutter keeps the content column centred at 1200px while the scrollbar
+   sits at the window's edge. */
 .home-shell {
+  --home-gutter: max(var(--space-6), calc((100vw - 1152px) / 2));
   display: flex;
   flex-direction: column;
   min-height: 100%;
+}
+@media (min-width: 640px) {
+  .home-shell {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    /* A visually hidden label placed against the document would escape this overflow and scroll it again. */
+    position: relative;
+  }
+  .home-subbar {
+    flex: none;
+  }
 }
 .home-subbar {
   display: flex;
@@ -35,6 +52,40 @@
   max-width: 1200px;
   margin: 0 auto;
   padding: var(--space-6);
+}
+@media (min-width: 640px) {
+  /* `min-height: 0` lets the flex item shrink below its content, which is what makes it scroll. */
+  .home-main {
+    flex: 1 1 0;
+    min-height: 0;
+    max-width: none;
+    margin: 0;
+    overflow: auto;
+    padding-inline: var(--home-gutter);
+  }
+}
+@media (min-width: 721px) {
+  /* The admin console: its menu and its page are two columns that each own their scroll. */
+  .home-main:has(> .home-admin) {
+    padding: 0;
+    overflow: hidden;
+  }
+  .home-admin {
+    height: 100%;
+    gap: 0;
+    grid-template-columns: calc(var(--home-gutter) + 200px) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .home-admin__nav {
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--space-6) var(--space-4) var(--space-6) var(--home-gutter);
+  }
+  .home-admin__body {
+    min-height: 0;
+    overflow: auto;
+    padding: var(--space-6) var(--home-gutter) var(--space-6) var(--space-6);
+  }
 }
 .home-greeting {
   margin-bottom: var(--space-6);
@@ -340,8 +391,9 @@
     grid-template-columns: 1fr;
     gap: var(--space-4);
   }
+  /* `minmax(0, 1fr)`, not `1fr`: a track may not grow to the width of a wide table or menu. */
   .home-admin {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .home-admin__nav {
     flex-direction: row;
