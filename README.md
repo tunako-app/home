@@ -52,6 +52,12 @@ Home reads the kit's variables (`@tunako/nest`), all with local defaults:
 | `APP_URL_<APP>` | `http://localhost:<port>` | URL of each app: the server calls it for `/api/todo`, the browser for cards and actions |
 | `OUTBOX_RELAY` | on | `off` stops publishing events |
 
+## Image
+
+Pushing a tag `v*` (for example `git tag v2026.12.1 && git push origin v2026.12.1`) runs `.github/workflows/release.yml`,
+which publishes `ghcr.io/tunako-app/home:<version>` and `:latest` for `linux/amd64` and `linux/arm64`, with a provenance
+attestation. The image listens on port 5111.
+
 ## How it fits in the suite
 
 - One account for every app, through [Tunako ID](https://github.com/tunako-app/id).
